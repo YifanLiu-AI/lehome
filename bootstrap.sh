@@ -2,7 +2,7 @@
 set -Eeuo pipefail
 
 DATA_ROOT="${DATA_ROOT:-/root/data}"
-LEHOME_CLI_REPO_URL="${LEHOME_CLI_REPO_URL:-https://github.com/sudo-yf/lehome.git}"
+LEHOME_CLI_REPO_URL="${LEHOME_CLI_REPO_URL:-https://github.com/YifanLiu-AI/lehome.git}"
 TARGET_DIR="${TARGET_DIR:-$DATA_ROOT/lehome}"
 
 mkdir -p "$DATA_ROOT"
