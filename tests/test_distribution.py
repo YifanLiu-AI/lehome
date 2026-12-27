@@ -104,3 +104,17 @@ class Distribution(unittest.TestCase):
                 self.assertEqual(cli.main(["menu"]), 0)
             self.assertIn("example status", out.getvalue())
             run.assert_not_called()
+
+    def test_unreadable_competition_disk_does_not_block_status(self):
+        from lehome_cli.runtime import find_work_repo
+
+        with patch("lehome_cli.runtime.is_work_repo_root", side_effect=PermissionError):
+            self.assertIsNone(find_work_repo({"DATA_ROOT": "/root/data"}))
+
+    def test_unreadable_parent_still_lets_us_find_another_checkout(self):
+        from pathlib import Path
+        from lehome_cli.runtime import find_work_repo
+
+        with patch("lehome_cli.runtime.is_work_repo_root", side_effect=[PermissionError, True]):
+            found = find_work_repo({"DATA_ROOT": "/root/data"}, cwd=Path.cwd())
+            self.assertEqual(found, Path.cwd().resolve() / "lehome-challenge")

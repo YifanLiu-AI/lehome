@@ -73,12 +73,16 @@ def find_work_repo(
 
     seen: set[Path] = set()
     for candidate in candidates:
-        resolved = candidate.resolve()
-        if resolved in seen:
+        try:
+            resolved = candidate.resolve()
+            if resolved in seen:
+                continue
+            seen.add(resolved)
+            if is_work_repo_root(resolved):
+                return resolved
+        except PermissionError:
+            # A normal account may have no access to the competition host's /root.
             continue
-        seen.add(resolved)
-        if is_work_repo_root(resolved):
-            return resolved
     return None
 
 

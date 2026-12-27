@@ -24,7 +24,7 @@ LeHome CLI 0.3.0.dev0
 下一步    在比赛目录中进入 robotrace，运行 uv run --locked python trace_plan.py check。
 ```
 
-看到「还没找到 lehome-challenge」时，进入已有比赛仓库再执行一次。只想从几份实验数据看机器人叠得怎么样，可以直接[看两次尝试的对比](https://github.com/YifanLiu-AI/lehome-challenge/tree/main/robotrace)。
+普通账号看不到比赛机的 `/root/data` 时，会自动略过这个位置。看到「还没找到 lehome-challenge」时，进入有权限读取的比赛仓库再执行一次。只想从几份实验数据看机器人叠得怎么样，可以直接[看两次尝试的对比](https://github.com/YifanLiu-AI/lehome-challenge/tree/main/robotrace)。
 
 ## 比赛期间怎么用
 
