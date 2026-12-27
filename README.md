@@ -1,55 +1,73 @@
 # LeHome CLI
 
+换了一台比赛机，代码放在哪儿？上次用的训练配置还在吗？**运行 `lehome status`，就能看到比赛目录、可用的训练配置和下一步。** 要装环境、下载衣物素材或者比较本地改动，也可以从同一个菜单开始。
+
 [![PyPI](https://img.shields.io/pypi/v/lehome?color=087f73)](https://pypi.org/project/lehome/) [![Python 3.9+](https://img.shields.io/badge/python-3.9%2B-306998)](pyproject.toml) [![Distribution](https://github.com/YifanLiu-AI/lehome/actions/workflows/distribution.yml/badge.svg)](https://github.com/YifanLiu-AI/lehome/actions/workflows/distribution.yml)
 
-把 LeHome 衣物操作挑战赛的 8 个 Bash 入口打进一个 Python 包。用同一条命令查看脚本版本、检查比赛工作目录，或在 Linux 上进入交互菜单。
+[比赛项目](https://github.com/YifanLiu-AI/lehome-challenge) · [只想试试两种叠衣服策略？](https://github.com/YifanLiu-AI/lehome-challenge/tree/main/robotrace)
 
-[比赛代码](https://github.com/YifanLiu-AI/lehome-challenge) · [命令路由](src/lehome_cli/commands.py) · [脚本清单](src/lehome_cli/bundle/manifest.json)
+## 先看这台机器上有什么
 
-## 先确认你拿到了哪个版本
-
-机器上有 [uv](https://docs.astral.sh/uv/) 即可。下面两条命令只查看帮助和版本，不启动仿真或安装 Isaac Lab。
+装好 [uv](https://docs.astral.sh/uv/) 和 Git，在终端执行下面一行。它会从 GitHub 取当前版本，检查八个脚本和比赛目录。第一次试用不需要 GPU。
 
 ```bash
-uvx --from lehome==0.2.2 lehome --help
-uvx --from lehome==0.2.2 lehome version
+uvx --from git+https://github.com/YifanLiu-AI/lehome.git lehome status
 ```
 
-复现实验请同时记录 `package_version` 和 `bundle_version`。源码版 0.2.2 的脚本清单标识为 `233e512a629ba483`。使用其他版本时以命令输出为准。
+如果你已经在 `lehome-challenge` 目录里，会看到类似这样的结果。
 
-## 检查工作目录
+```text
+LeHome CLI 0.3.0.dev0
+脚本检查  8/8 个文件与清单一致
+比赛目录  /home/lin/lehome-challenge
+训练配置  act, dp, smolvla
+下一步    在比赛目录中进入 robotrace，运行 uv run --locked python trace_plan.py check。
+```
 
-在自己可写的目录运行。首次执行 `doctor` 会把脚本解包至 `$DATA_ROOT/.lehome-cli/runtime/current`，后续会检查版本与文件摘要。不要把自定义脚本放进这个托管目录。
+看到「还没找到 lehome-challenge」？进入放着比赛代码的目录再试一次。如果还没下载代码，可以先运行 `git clone https://github.com/YifanLiu-AI/lehome-challenge.git`。
+
+## 经常用，装一次就好
+
+在 Ubuntu 比赛机上安装当前版本。打开菜单后输入 `s` 看状态，输入 `0` 退出。
 
 ```bash
-export DATA_ROOT="$HOME/lehome-work"
-export LEHOME_REPO_URL="https://github.com/YifanLiu-AI/lehome-challenge.git"
-uvx --from lehome==0.2.2 lehome doctor
+uv tool install git+https://github.com/YifanLiu-AI/lehome.git
+lehome menu
 ```
 
-| 输出 | 如何处理 |
-|---|---|
-| `runtime_current: yes` | 本地脚本与包内清单一致。 |
-| `work_repo: <missing>` | 确认比赛仓内有 `pyproject.toml`、`configs/` 和 `scripts/eval.py`，从该仓目录重试。 |
-| `source_sync: unavailable` | 未找到维护者的原始脚本目录，普通用户可以忽略。 |
+| 我想… | 菜单 | 直接运行 |
+|---|:---:|---|
+| 查看比赛目录和已有配置 | s | `lehome status` |
+| 准备系统依赖和 Python 环境 | 2 | `lehome step1` |
+| 构建 Isaac Lab，下载素材和演示数据 | 3 | `lehome step2` |
+| 设置 Bash 启动项与缓存目录 | 4 | `lehome step3` |
+| 比较本地代码与远端的差异 | 7 | `lehome diff` |
+| 查看每个脚本的位置与版本 | 9 | `lehome doctor` |
 
-## 命令边界
+菜单 2 到 4 会安装软件、下载大文件或修改 Shell 设置。它们沿用了比赛机的 `/root/data` 布局，运行前请先看[脚本中的路径](src/lehome_cli/bundle/v1/)。只想验证训练参数时，打开 [RoboTrace](https://github.com/YifanLiu-AI/lehome-challenge/tree/main/robotrace) 即可。
 
-| 入口 | 用途 |
-|---|---|
-| `menu`、`all` | 交互菜单或原始脚本入口。无参数且非交互时只显示帮助。 |
-| `step1`、`step2`、`step3` | 初始化依赖、构建与下载、配置 Shell 环境。可能安装系统依赖、改动启动文件或下载大型资源。 |
-| `ai`、`git`、`diff`、`vpn` | 透传至对应的 [历史脚本](src/lehome_cli/bundle/v1)。执行前核对目标仓、路径和网络配置。 |
+## 排查常见问题
 
-完整脚本以 Linux、Ubuntu 和 Bash 为目标。Python 包可安装并不代表本机能运行 GPU 仿真。旧脚本有独立的仓库地址及默认值，环境变量不会重写其所有内部路径。
+**找不到 `status` 命令。** PyPI 版 `0.2.2` 还没有这个命令。先用上面的 `uvx` 命令试试 GitHub 版，或用 `lehome version` 查看已安装的版本。
 
-## 在本地验证分发包
+**没有权限写入默认目录。** 用自己的目录运行 `doctor`。工具会把脚本放到指定目录下的 `.lehome-cli/runtime/current`。
 
-从仓库根目录运行，无需模型、摄像头、数据集或 GPU。
+```bash
+DATA_ROOT="$HOME/lehome-work" lehome doctor
+```
+
+看到 `runtime_current: yes` 就表示脚本和安装包一致。`source_sync: unavailable` 只影响维护者比对原始脚本。
+
+<details>
+<summary>从源码验证打包结果</summary>
+
+在本仓库根目录运行。测试会检查八个文件的大小和 SHA-256，并验证菜单、命令参数和状态提示。
 
 ```bash
 uv run --no-project --with . python -m unittest discover -s tests -v
 uv build --wheel
 ```
 
-测试检查八个脚本的文件长度与 SHA-256、参数透传、环境覆盖、帮助及错误退出码。更新包内脚本时，用 `python tools/import_runtime.py --source /path/to/lehome_cli` 从获授权的源目录重新生成清单，再检查差异。不要单独改写清单中的摘要。
+[命令列表](src/lehome_cli/commands.py) · [脚本清单](src/lehome_cli/bundle/manifest.json) · [导入脚本](tools/import_runtime.py)
+
+</details>

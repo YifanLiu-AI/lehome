@@ -29,17 +29,27 @@ COMMANDS: "OrderedDict[str, CommandSpec]" = OrderedDict(
             CommandSpec(
                 name="all",
                 script_relpath="all.sh",
-                description="运行原版 all.sh",
+                description="打开比赛工具的完整菜单",
                 cwd_mode="preserve",
             ),
         ),
-        ("step1", CommandSpec("step1", "v1/step1.sh", "运行 v1/step1.sh")),
-        ("step2", CommandSpec("step2", "v1/step2.sh", "运行 v1/step2.sh")),
-        ("step3", CommandSpec("step3", "v1/step3.sh", "运行 v1/step3.sh")),
-        ("ai", CommandSpec("ai", "v1/step_ai.sh", "运行 v1/step_ai.sh")),
-        ("git", CommandSpec("git", "v1/step_git.sh", "运行 v1/step_git.sh")),
-        ("diff", CommandSpec("diff", "v1/step_diff.sh", "运行 v1/step_diff.sh")),
-        ("vpn", CommandSpec("vpn", "v1/step_vpn.sh", "运行 v1/step_vpn.sh")),
+        (
+            "step1",
+            CommandSpec(
+                "step1", "v1/step1.sh", "安装系统依赖，准备比赛代码和 Python 环境"
+            ),
+        ),
+        (
+            "step2",
+            CommandSpec(
+                "step2", "v1/step2.sh", "构建 Isaac Lab，下载衣物素材和演示数据"
+            ),
+        ),
+        ("step3", CommandSpec("step3", "v1/step3.sh", "更新 Bash 启动配置和缓存路径")),
+        ("ai", CommandSpec("ai", "v1/step_ai.sh", "安装开发工具")),
+        ("git", CommandSpec("git", "v1/step_git.sh", "管理比赛仓库的 Git 设置和版本")),
+        ("diff", CommandSpec("diff", "v1/step_diff.sh", "比较本地代码与远端的差异")),
+        ("vpn", CommandSpec("vpn", "v1/step_vpn.sh", "打开网络配置脚本")),
     ]
 )
 

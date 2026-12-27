@@ -4,8 +4,8 @@ build-backend = "hatchling.build"
 
 [project]
 name = "lehome"
-version = "0.2.2"
-description = "LeHome Challenge CLI distributed via uv tool run"
+version = "0.3.0.dev0"
+description = "Inspect a LeHome competition workspace and launch the setup scripts from one menu"
 readme = "README.md"
 requires-python = ">=3.9"
 dependencies = []

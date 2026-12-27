@@ -5,43 +5,27 @@ from typing import Optional, Sequence, TextIO
 
 from . import __version__
 from .commands import COMMANDS, run_named_command
-from .doctor import format_doctor_report, format_version_report
+from .doctor import format_doctor_report, format_status, format_version_report
 from .menu import run_super_menu
 
 
 def print_help(file: Optional[TextIO] = None) -> None:
     out = file or sys.stdout
     commands = [
-        ("all [args...]", "运行原版 all.sh；如果第一个参数以 - 开头，也会自动走这个入口"),
-        ("step1 [args...]", "运行 v1/step1.sh"),
-        ("step2 [args...]", "运行 v1/step2.sh"),
-        ("step3 [args...]", "运行 v1/step3.sh"),
-        ("ai [args...]", "运行 v1/step_ai.sh"),
-        ("git [args...]", "运行 v1/step_git.sh"),
-        ("diff [args...]", "运行 v1/step_diff.sh"),
-        ("vpn [args...]", "运行 v1/step_vpn.sh"),
-        ("doctor", "输出当前 runtime、bundle、工作仓库和源同步状态"),
-        ("version", "输出包版本和 bundle 版本"),
-        ("menu", "强制进入超级菜单"),
+        ("status", "查看比赛目录、训练配置和脚本是否齐全"),
+        ("menu", "按数字选择任务"),
+        ("doctor", "准备脚本目录并打印详细路径和版本"),
+        ("version", "查看工具和脚本版本"),
+        *((name, spec.description) for name, spec in COMMANDS.items()),
     ]
-
-    print("Usage: lehome [COMMAND] [ARGS...]", file=out)
+    print(f"LeHome CLI {__version__} · 比赛环境助手", file=out)
+    print("用法  lehome [命令] [参数]", file=out)
+    print("第一次使用请先运行 lehome status。直接运行 lehome 可打开菜单。", file=out)
     print("", file=out)
-    print("默认行为：", file=out)
-    print("  `lehome` 在交互终端中进入超级菜单；非交互环境下打印本帮助。", file=out)
-    print("", file=out)
-    print("Commands:", file=out)
     for name, description in commands:
-        print(f"  {name:<16} {description}", file=out)
-    print("", file=out)
-    print("Examples:", file=out)
-    print("  lehome", file=out)
-    print("  lehome all --list", file=out)
-    print("  lehome step2", file=out)
-    print("  lehome doctor", file=out)
-    print("  lehome version", file=out)
-    print("", file=out)
-    print(f"Package version: {__version__}", file=out)
+        print(f"  {name:<10} {description}", file=out)
+    print("\n安装与下载脚本面向 Ubuntu 比赛机。", file=out)
+    print('自定义工作目录示例  DATA_ROOT="$HOME/lehome-work" lehome doctor', file=out)
 
 
 def main(argv: Optional[Sequence[str]] = None) -> int:
@@ -64,6 +48,13 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     if first == "version":
         print(format_version_report())
         return 0
+    if first == "status":
+        if rest:
+            print("用法  lehome status", file=sys.stderr)
+            return 2
+        message, code = format_status()
+        print(message)
+        return code
     if first == "doctor":
         print(format_doctor_report())
         return 0

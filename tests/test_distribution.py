@@ -1,4 +1,5 @@
 """Check the installed CLI and its embedded scripts without launching a shell."""
+
 import contextlib
 import io
 import unittest
@@ -44,7 +45,62 @@ class Distribution(unittest.TestCase):
             run.assert_called_once_with("step1", ["path with spaces"])
 
     def test_environment(self):
-        self.assertEqual(build_env({"DATA_ROOT": "/data"})["LEHOME_REPO_URL"],
-                         "https://github.com/YifanLiu-AI/lehome-challenge.git")
+        self.assertEqual(
+            build_env({"DATA_ROOT": "/data"})["LEHOME_REPO_URL"],
+            "https://github.com/YifanLiu-AI/lehome-challenge.git",
+        )
         custom = {"LEHOME_REPO_URL": "file:///work/challenge"}
-        self.assertEqual(build_env(custom)["LEHOME_REPO_URL"], custom["LEHOME_REPO_URL"])
+        self.assertEqual(
+            build_env(custom)["LEHOME_REPO_URL"], custom["LEHOME_REPO_URL"]
+        )
+
+    def test_status_without_a_checkout(self):
+        with (
+            patch("lehome_cli.doctor.find_work_repo", return_value=None),
+            patch("lehome_cli.doctor.ensure_runtime") as extract,
+            patch.object(cli, "run_named_command") as dispatch,
+        ):
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                self.assertEqual(cli.main(["status"]), 0)
+            self.assertIn("8/8", out.getvalue())
+            self.assertIn("还没找到", out.getvalue())
+            extract.assert_not_called()
+            dispatch.assert_not_called()
+
+    def test_status_in_a_checkout(self):
+        from pathlib import Path
+        from lehome_cli.doctor import format_status
+
+        def fixture(path):
+            return path.name in {"train_act.yaml", "train_dp.yaml", "trace_plan.py"}
+
+        with (
+            patch("lehome_cli.doctor.find_work_repo", return_value=Path("work")),
+            patch("lehome_cli.doctor.bundle_root") as resources,
+            patch.object(Path, "is_file", fixture),
+        ):
+            resources.return_value.joinpath.return_value.is_file.return_value = False
+            report, status = format_status()
+        self.assertEqual(status, 1)
+        self.assertIn("0/8", report)
+        self.assertIn("act, dp", report)
+        self.assertNotIn("smolvla", report)
+        self.assertIn("robotrace", report)
+
+    def test_status_rejects_typo(self):
+        with contextlib.redirect_stderr(io.StringIO()):
+            self.assertEqual(cli.main(["status", "extra"]), 2)
+
+    def test_menu_status_shortcut(self):
+        with (
+            patch("builtins.input", side_effect=["s", "0"]),
+            patch("lehome_cli.menu._pause"),
+            patch("lehome_cli.menu.format_status", return_value=("example status", 0)),
+            patch("lehome_cli.menu.run_named_command") as run,
+        ):
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                self.assertEqual(cli.main(["menu"]), 0)
+            self.assertIn("example status", out.getvalue())
+            run.assert_not_called()
