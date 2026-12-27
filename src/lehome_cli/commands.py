@@ -10,7 +10,7 @@ from typing import Mapping, Optional, Sequence
 from .runtime import data_root_from_env, ensure_runtime
 
 DEFAULT_DATA_ROOT = "/root/data"
-DEFAULT_LEHOME_REPO_URL = "https://github.com/sudo-yf/lehome-challenge.git"
+DEFAULT_LEHOME_REPO_URL = "https://github.com/YifanLiu-AI/lehome-challenge.git"
 DEFAULT_SOURCE_ROOT = "/root/data/lehome_cli"
 
 

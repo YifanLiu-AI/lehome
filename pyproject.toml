@@ -14,7 +14,7 @@ dependencies = []
 lehome = "lehome_cli.cli:main"
 
 [project.urls]
-Repository = "https://github.com/sudo-yf/lehome"
+Repository = "https://github.com/YifanLiu-AI/lehome"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/lehome_cli"]
