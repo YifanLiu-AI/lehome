@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "lehome"
 version = "0.3.0.dev0"
-description = "Inspect a LeHome competition workspace and launch the setup scripts from one menu"
+description = "Ubuntu workspace scripts used for LeHome Challenge 2026"
 readme = "README.md"
 requires-python = ">=3.9"
 dependencies = []
@@ -25,6 +25,10 @@ include = [
   "/bootstrap.sh",
   "/pyproject.toml",
   "/tools/import_runtime.py",
+  "/scripts/test.py",
+  "/tests/test_distribution.py",
+  "/docs/PRD.md",
+  "/uv.lock",
   "/src/lehome_cli/__init__.py",
   "/src/lehome_cli/__main__.py",
   "/src/lehome_cli/cli.py",
